@@ -43,7 +43,7 @@ class PlayerAdapter(
             editTextPlayerBalance.setOnFocusChangeListener { _, hasFocus ->
                 if (!hasFocus) {
                     val balanceText = editTextPlayerBalance.text.toString()
-                    val balance = if (balanceText.isEmpty()) 0.0 else balanceText.toDouble()
+                    val balance = balanceText.toDoubleOrNull() ?: 0.0  // Puste pole albo samo "-" czy "." to 0
                     balances[adapterPosition] = balance
                 }
             }
@@ -51,7 +51,7 @@ class PlayerAdapter(
             editTextPlayerRebuy.setOnFocusChangeListener { _, hasFocus ->
                 if (!hasFocus) {
                     val rebuyText = editTextPlayerRebuy.text.toString()
-                    val rebuy = if (rebuyText.isEmpty()) 0 else rebuyText.toInt()
+                    val rebuy = rebuyText.toIntOrNull() ?: 0
                     rebuys[adapterPosition] = rebuy
                 }
             }
