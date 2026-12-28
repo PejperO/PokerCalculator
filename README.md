@@ -1,90 +1,60 @@
-# Poker Calculator (Educational Project)
+# Poker Calculator (web version)
 
 **Disclaimer:** This project is intended for educational purposes only. It does not encourage gambling and should not be used for gambling purposes.
 
-## Overview
+Web version of the Android app from the [`main`](https://github.com/PejperO/PokerCalculator/tree/main) branch: the same
+screen and the same calculations, in the browser of any phone or computer. The interface is in Polish.
 
-This Poker Calculator application is a Kotlin-based Android app designed to calculate and manage poker player balances. It features a simple interface for adding players and tracking their results, including the handling of rebuys.
+**Open it: [pejpero.com/PokerCalculator](https://pejpero.com/PokerCalculator/)**
 
-## Features
+![A game where the amounts do not add up, and the same game settled](img/screens.png)
 
-- Add new players with their names.
-- Automatically set initial balance and rebuys to 0.
-- Calculate final player balances considering rebuys.
-- Display player information in a RecyclerView.
-- A modern and responsive UI design.
+## How to use it
 
-## Screenshots
+1. Type a name and tap **Dodaj** to add a player.
+2. In **Wynik** enter how much money the player finished with, and in **Rebuy** how many times they bought in again.
+   The price of one buy-in is next to the switch, 50 by default.
+3. Tap **Oblicz** to see who pays whom. If the amounts do not add up, it shows the difference instead.
+   Hold the result to copy it.
 
-![poker](https://github.com/user-attachments/assets/19de7a08-626c-4a09-acaf-b6b63948e58f)
+With the **Rebuy** switch off nothing is subtracted, so enter what each player won, or lost with a minus.
 
-## Development Roadmap
+As in the Android app, games are not saved: refreshing the page starts a new one.
 
-### Current Features
-- Basic UI for adding players.
-- Calculation logic for player balances including rebuys.
+## Differences from the Android app
 
-### Future Improvements
-1. **Persist Player Data:**
-   - Integrate a local database (e.g., SQLite or Room) to save player information.
-   - Ensure player data persists between app sessions.
+- Amounts are counted in whole grosze. The Android app can freeze on amounts like 0.10, because its `Double` values
+  never reach exactly zero.
+- The last typed number counts right away, without leaving its field first.
+- Names edited in the list show up in the result.
+- Both `12.5` and `12,5` work, and an unfinished `.` or `-` counts as 0 instead of closing the app.
+- When nobody won anything, it says so instead of listing transfers of -0.00zł.
 
-2. **Historical Data Analysis:**
-   - Add functionality to store historical game results.
-   - Implement analysis features to track player performance over time.
+## Running it
 
-3. **Advanced Calculations:**
-   - Include more advanced poker metrics and calculations.
-   - Allow users to input and calculate more complex poker scenarios.
+Open `index.html`. There is nothing to install or build.
 
-4. **Cross-Platform Support:**
-   - Extend the application to iOS using Kotlin Multiplatform Mobile (KMM).
-   - Ensure seamless functionality and UI experience across both platforms.
-   >The IOS version in Swift is in the testing phase and will be available soon.
+GitHub Pages serves this branch (Settings → Pages → Deploy from a branch → `web`). After adding the page to the home
+screen of a phone it opens like an app and works offline too.
 
-5. **Enhanced User Interface:**
-   - Improve the design and usability of the app.
-   - Add animations and transitions for better user experience.
+## Code
 
-## Code Structure
-### MainActivity.kt
-- Handles the main logic of the app including adding players and calculating balances.
-### activity_main.xml
-- Defines the main user interface layout.
-### Player.kt
-- Data class representing a poker player.
-### PlayerAdapter.kt
-- Adapter for binding player data to the RecyclerView.
+Plain HTML, CSS and JavaScript with no dependencies.
 
-## Getting Started
+| File | What it does |
+| --- | --- |
+| `calc.js` | the settlement, ported from `MainActivity.kt`, no access to the page |
+| `app.js` | the screen: players, fields, buttons, copying the result |
+| `style.css` | the look, ported from `activity_main.xml` and `player_item.xml` |
+| `sw.js` | offline support |
+| `tests/` | settlement tests |
 
-### Prerequisites
-- Android Studio
-- Kotlin
+Run the tests with Node 20 or newer:
 
-### Installation
-1. Clone the repo:
-   ```bash
-   git clone https://github.com/PejperO/pokerCalculator.git
-   ```
-2. Open the project in Android Studio.
-3. Build and run the project on an Android device or emulator.
-
-### Installing on a Mobile Device
-1. Go to the [Releases](https://github.com/PejperO/pokerCalculator/releases) section of this repository.
-2. Download the latest `app-release.apk` file directly to your mobile device.
-3. Once the download is complete, tap on the file to begin the installation process.
->Note: Depending on your Android version, you may need to allow installations from unknown sources. This option is typically found in your device's security settings.
-
->The IOS version in Swift is in the testing phase and will be available soon.
+```bash
+node --test
+```
 
 ## License
 
-This project is licensed under the GPL-3.0 License. See the [LICENSE](LICENSE) file for details.
-
-## What I Learned
-- **Kotlin for Android Development:** Enhanced my understanding and proficiency in Kotlin.
-- **Android UI Design:** Learned to design and implement user interfaces in Android.
-- **RecyclerView and Adapters:** Gained experience in using RecyclerView to display lists of data.
-- **Cross-Platform Mobile Development:** Explored the potential of Kotlin Multiplatform Mobile (KMM) for creating cross-platform apps.
-- **Software Licensing:** Understood the implications of GPL-3.0 license for open-source projects.
+[GPL-3.0](LICENSE)

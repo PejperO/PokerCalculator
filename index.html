@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Poker Calculator</title>
+<meta name="description" content="Rozliczenie gry w pokera ze znajomymi: wpisz graczy, ich wyniki i rebuy, a zobaczysz, kto komu ile oddaje.">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Poker Calculator">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<script>
+  // Na Androidzie strona używa czcionki telefonu, tej samej co aplikacja. Gdzie indziej trzeba pobrać Roboto.
+  if (/Android/.test(navigator.userAgent)) document.documentElement.classList.add('android');
+  else document.head.append(Object.assign(document.createElement('link'), {
+    rel: 'stylesheet',
+    crossOrigin: 'anonymous', // bez tego sw.js nie wie, czy pobranie się udało
+    href: 'https://fonts.googleapis.com/css2?family=Roboto:wght@400..800&display=swap',
+  }));
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <img class="logo" src="img/logo.png" alt="" width="154" height="248">
+  <h1>Poker Calculator</h1>
+  <div class="buttons">
+    <button type="button" class="button bold" id="calculate">Oblicz</button>
+    <label class="rebuy">Rebuy <input type="checkbox" role="switch" class="switch" id="use-rebuy" checked autocomplete="off"></label>
+    <input type="text" class="field white" id="rebuy-value" value="50" placeholder="Rebuy value" aria-label="Wartość rebuy"
+      inputmode="numeric" enterkeyhint="done" autocomplete="off">
+  </div>
+</header>
+
+<main>
+  <form class="add" id="add">
+    <textarea class="field white" id="name" rows="1" placeholder="Imie Gracza" aria-label="Imię gracza"
+      enterkeyhint="done" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false"></textarea>
+    <button class="button">Dodaj</button>
+  </form>
+  <div class="columns">
+    <span class="name">Gracz</span><span class="cost">Wynik</span><span class="count">Rebuy</span>
+  </div>
+  <div id="players"></div>
+  <p id="result" role="status" title="Przytrzymaj, żeby skopiować"></p>
+</main>
+
+<div id="toast" role="status"></div>
+<noscript><p>Kalkulator potrzebuje włączonego JavaScriptu.</p></noscript>
+
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

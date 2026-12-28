@@ -1,0 +1,183 @@
+/*
+ * Wygląd przeniesiony z activity_main.xml i player_item.xml (branch main). 1px to tutaj 1dp z Androida,
+ * a ułamki biorą się z zaokrągleń, które Android robi na ekranie o gęstości 3.
+ */
+:root {
+  --font: Roboto, sans-serif;
+  --red: #8b0000;
+  --line: #49454f;              /* linia pod polem gracza: colorOnSurfaceVariant w jasnym motywie telefonu */
+  --hint: rgba(29, 27, 32, .6);
+  --toast: #f0f0f3;
+  --toast-text: #191c1e;
+  color-scheme: dark;
+  background: #000;
+  scroll-padding: 212px 0 16px; /* wybrane pole nie chowa się pod przyklejoną górą */
+  overscroll-behavior-y: none;  /* pociągnięcie w dół nie odświeża strony i nie kasuje graczy */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+:root.android { --font: sans-serif; }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --line: #cac4d0;
+    --hint: rgba(230, 224, 233, .6);
+    --toast: #2e3133;
+    --toast-text: #f0f0f3;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  color: #fff;
+  font: 400 18px/21px var(--font); /* wysokości linii są stałe, żeby układ nie zależał od czcionki */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Na komputerze ten sam ekran w kolumnie o szerokości telefonu */
+header, main { max-width: 448px; margin: 0 auto; }
+
+/* ---------- Góra: stoi w miejscu, a reszta przewija się pod nią ---------- */
+
+header { position: sticky; top: 0; z-index: 1; padding: 16px 16px 10px; background: #000; }
+
+.logo { display: block; width: auto; height: 62px; margin: 0 auto; }
+
+h1 { height: 37.333px; margin-top: 8px; padding-top: 3.667px; color: var(--red); font-size: 28px; font-weight: 700; line-height: 33px; text-align: center; }
+
+.buttons { display: flex; height: 59px; margin-top: 10px; }
+
+.button {
+  position: relative;
+  flex: none;
+  height: 40px;
+  padding: 10.333px 24px 8.667px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 20px;
+  background: var(--red);
+  color: #fff;
+  font: 500 18px/21px var(--font);
+  letter-spacing: .00714em;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.button.bold { flex: 1; margin: 14px 5px 0 8px; font-weight: 800; }
+
+/* Fala po dotknięciu przycisku */
+.button i { position: absolute; width: 0; height: 0; pointer-events: none; }
+.button i::before {
+  content: "";
+  position: absolute;
+  inset: -420px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .16);
+  animation: wave .5s ease-out forwards;
+}
+@keyframes wave { from { transform: scale(.05); } 50% { opacity: 1; } to { transform: none; opacity: 0; } }
+
+.rebuy { flex: none; width: 46.667px; margin-top: 13px; padding-top: 2px; font-size: 14px; line-height: 16px; text-align: center; cursor: pointer; }
+
+.switch { appearance: none; -webkit-appearance: none; position: relative; display: block; width: 46.667px; height: 27px; margin-top: 1px; border-radius: 14px; cursor: pointer; }
+.switch::before { content: ""; position: absolute; left: 11.333px; top: 6.333px; width: 24px; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, .65); }
+.switch::after { content: ""; position: absolute; left: 3.5px; top: 3.5px; width: 20px; height: 20px; border-radius: 50%; background: var(--red); box-shadow: 0 .5px 1.5px rgba(0, 0, 0, .5); transition: transform .25s; }
+.switch:checked::before { background: #fff; }
+.switch:checked::after { transform: translateX(19.667px); }
+
+/* ---------- Pola do wpisywania: EditText z linią na dole ---------- */
+
+.field {
+  display: block;
+  min-width: 0;
+  height: 45.333px;
+  padding: 12.667px 4px 11.667px;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: linear-gradient(var(--line) 0 0) no-repeat 4px calc(100% - 8px) / calc(100% - 8px) 1px;
+  color: #fff;
+  caret-color: #fff;
+  font: inherit;
+}
+.field.white { --line: #fff; }
+.field::placeholder { color: var(--hint); opacity: 1; }
+.field:focus, .field:active { background-position-y: calc(100% - 7px); background-size: calc(100% - 8px) 2px; }
+#players .field:focus, #players .field:active { --line: #000; } /* colorPrimary jest czarny, więc linia wybranego pola znika */
+
+/* Długie imię zawija się do następnej linii i pole rośnie */
+textarea.field { height: auto; min-height: 45.333px; overflow: hidden; overflow-wrap: anywhere; resize: none; field-sizing: content; }
+
+#rebuy-value { flex: none; width: 50px; margin: 11.667px 0 0 8px; }
+
+/* ---------- Dodawanie i lista graczy ---------- */
+
+main { padding: 0 16px 16px; }
+
+.add { display: flex; align-items: flex-start; min-height: 48px; margin-top: 10px; }
+.add .field { flex: 1; margin-top: 1.667px; }
+.add .field::placeholder { color: #fff; }
+.add .button { margin-top: 4px; }
+
+.columns, .player { display: flex; align-items: flex-start; padding: 0 10px; }
+.columns { height: 21.667px; margin: 20px 0 10px; padding-top: 2px; color: rgba(255, 255, 255, .502); font-size: 16px; font-weight: 700; line-height: 19px; }
+.name { flex: 1; min-width: 0; }
+.cost { flex: none; width: 80px; margin-left: 8px; }
+.count { flex: none; width: 48px; margin-left: 8px; }
+.columns .count { text-align: end; }
+
+.no-rebuy .count, .no-rebuy #rebuy-value { display: none; }
+
+#result { width: fit-content; margin: 10px auto 0; padding: 2.667px 0 .667px; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* ---------- Dymek ---------- */
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 48px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: min(300px, 100% - 32px);
+  padding: 12px 16px;
+  border-radius: 28px;
+  background: var(--toast);
+  color: var(--toast-text);
+  font-size: 14px;
+  line-height: 20px;
+  opacity: 0;
+  transform: translate(-50%, 8px) scale(.95);
+  transition: opacity .15s, transform .15s;
+  pointer-events: none;
+}
+#toast.shown { opacity: 1; transform: translate(-50%, 0); }
+#toast::before { content: ""; flex: none; width: 24px; height: 24px; margin: -2px 10px -2px 0; background: url(img/logo.png) center / contain no-repeat; }
+
+noscript p { padding: 24px; text-align: center; }
+
+/* ---------- Różne ekrany ---------- */
+
+/* Mało miejsca (telefon w poziomie albo otwarta klawiatura): przewija się wszystko razem z górą */
+@media (max-height: 460px) {
+  :root { scroll-padding-top: 16px; }
+  header { position: static; }
+}
+
+/* Na telefonie przytrzymanie wyniku kopiuje go, więc nie może jednocześnie zaznaczać tekstu */
+@media (pointer: coarse) {
+  #result { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+}
+
+@media (hover: hover) {
+  .button:hover { background-image: linear-gradient(rgba(255, 255, 255, .08) 0 0); }
+}
+.button:focus-visible, .switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
