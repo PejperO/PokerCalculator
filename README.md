@@ -48,7 +48,9 @@ This Poker Calculator application is a Kotlin-based Android app designed to calc
 
 ## Code Structure
 ### MainActivity.kt
-- Handles the main logic of the app including adding players and calculating balances.
+- Handles the main screen of the app: adding players and showing the result.
+### Calc.kt
+- Calculates balances and transfers in whole grosze. Tested in `CalcTest.kt`.
 ### activity_main.xml
 - Defines the main user interface layout.
 ### Player.kt
