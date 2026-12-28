@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.RecyclerView
 
 class PlayerAdapter(
@@ -40,18 +41,20 @@ class PlayerAdapter(
         private val editTextPlayerRebuy: EditText = itemView.findViewById(R.id.editTextPlayerRebuy)
 
         init {
-            editTextPlayerBalance.setOnFocusChangeListener { _, hasFocus ->
-                if (!hasFocus) {
+            // Zapisuj już w trakcie pisania, żeby "Oblicz" liczyło też pole, w którym jest jeszcze kursor.
+            // Bez kursora tekst zmienia tylko bind(), np. na "0" po wyłączeniu rebuy, i tego nie zapisuj.
+            editTextPlayerBalance.doAfterTextChanged {
+                if (editTextPlayerBalance.hasFocus()) {
                     val balanceText = editTextPlayerBalance.text.toString()
-                    val balance = if (balanceText.isEmpty()) 0.0 else balanceText.toDouble()
+                    val balance = balanceText.toDoubleOrNull() ?: 0.0  // Puste pole albo samo "-" czy "." to 0
                     balances[adapterPosition] = balance
                 }
             }
 
-            editTextPlayerRebuy.setOnFocusChangeListener { _, hasFocus ->
-                if (!hasFocus) {
+            editTextPlayerRebuy.doAfterTextChanged {
+                if (editTextPlayerRebuy.hasFocus()) {
                     val rebuyText = editTextPlayerRebuy.text.toString()
-                    val rebuy = if (rebuyText.isEmpty()) 0 else rebuyText.toInt()
+                    val rebuy = rebuyText.toIntOrNull() ?: 0
                     rebuys[adapterPosition] = rebuy
                 }
             }
