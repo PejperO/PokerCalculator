@@ -16,8 +16,6 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import java.util.Collections
-import kotlin.math.abs
 import android.graphics.Color
 
 class MainActivity : AppCompatActivity() {
@@ -90,17 +88,10 @@ class MainActivity : AppCompatActivity() {
         })
 
         buttonCalculate.setOnClickListener {
-            // 1) Zrób kopię kosztów — oryginał pozostaje nietknięty
-            val workingCosts = cost.toMutableList()
+            // 1) Policz wyniki w groszach, a jeśli rebuy włączony, odejmij opłaty — oryginał pozostaje nietknięty
+            val workingCosts = calculateCosts(cost, rebuy, if (useRebuy) rebuyValue else 0)
 
-            // 2) Jeśli rebuy włączony, to dopiero na kopii odejmij opłaty
-            if (useRebuy) {
-                for (i in workingCosts.indices) {
-                    workingCosts[i] = workingCosts[i] - rebuyValue - rebuy[i] * rebuyValue
-                }
-            }
-
-            // 3) Sprawdź sumę na kopii
+            // 2) Sprawdź sumę na kopii
             val message = checkValues(workingCosts)
             if (message.isNotEmpty()) {
                 val parts = message.split(" ")
@@ -110,8 +101,8 @@ class MainActivity : AppCompatActivity() {
                     textViewResult.setTextColor(Color.GREEN)
                 textViewResult.text = message
             } else {
-                // 4) Przelicz przelewy na kopii
-                val tempTransfers = calculateTransfers(workingCosts)
+                // 3) Przelicz przelewy na kopii
+                val tempTransfers = calculateTransfers(people, workingCosts)
                 if(tempTransfers[0] == "Nie ma graczy")
                     textViewResult.setTextColor(Color.RED)
                 else
@@ -126,64 +117,6 @@ class MainActivity : AppCompatActivity() {
             clipboard.setPrimaryClip(clip)
             Toast.makeText(this, "Skopiowane do schowka", Toast.LENGTH_SHORT).show()
             true
-        }
-    }
-
-    private fun calculateTransfers(costList: MutableList<Double>): List<String> {
-        val result = mutableListOf<String>()
-        val localCost = costList.toMutableList()
-        val localPeople = people.toMutableList()
-
-        if(localPeople.isEmpty()) {
-            result.add("Nie ma graczy")
-            return result
-        }
-
-        while (true) {
-            // 1) sortuj malejąco według localCost
-            for (i in localCost.indices) {
-                for (j in 0 until localCost.size - i - 1) {
-                    if (localCost[j] < localCost[j + 1]) {
-                        Collections.swap(localCost, j, j + 1)
-                        Collections.swap(localPeople, j, j + 1)
-                    }
-                }
-            }
-            // 2) połóż skrajną parę
-            val top = localCost[0]
-            val bottom = localCost[localCost.size - 1]
-            if (top + bottom >= 0) {
-                // nadpłata nad długiego
-                result.add("${localPeople.last()} daje ${"%.2f".format(-bottom)}zł dla ${localPeople.first()}")
-                localCost[0] = top + bottom
-                localCost[localCost.size - 1] = 0.0
-            } else {
-                // dług przewyższa nadpłatę
-                result.add("${localPeople.last()} daje ${"%.2f".format(top)}zł dla ${localPeople.first()}")
-                localCost[0] = 0.0
-                localCost[localCost.size - 1] = top + bottom
-            }
-            // 3) sprawdź, czy wszystkie są zerowe
-            if (localCost.all { it == 0.0 }) break
-        }
-        return result
-    }
-
-    private fun checkValues(list: List<Double>): String {
-        var sum = 0.0
-        for (value in list) {
-            sum += value
-        }
-
-        val deviation = abs(sum)
-        return if (deviation < 0.01) { // Minimalna tolerancja na błędy zmiennoprzecinkowe
-            ""
-        } else {
-            if (sum > 0) {
-                "Niepoprawny Wynik, brakuje ${"%.2f".format(deviation)}zł."
-            } else {
-                "Niepoprawny Wynik, jest ponad ${"%.2f".format(deviation)}zł."
-            }
         }
     }
 }

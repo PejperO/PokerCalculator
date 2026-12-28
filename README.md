@@ -4,15 +4,26 @@
 
 ## Overview
 
-This Poker Calculator application is a Kotlin-based Android app designed to calculate and manage poker player balances. It features a simple interface for adding players and tracking their results, including the handling of rebuys.
+Poker Calculator settles a poker game played with friends. Enter how much money each player finished with and how many times they bought in again, and the app shows who pays whom and how much. The interface is in Polish.
+
+There are three versions, each on its own branch:
+
+| Version | Where to get it | Code |
+| --- | --- | --- |
+| Android (Kotlin) | APK in [Releases](https://github.com/PejperO/PokerCalculator/releases) | [`main`](https://github.com/PejperO/PokerCalculator/tree/main), this branch |
+| Web (HTML, CSS, JavaScript) | [pejpero.com/PokerCalculator](https://pejpero.com/PokerCalculator/) | [`web`](https://github.com/PejperO/PokerCalculator/tree/web) |
+| iOS (Swift) | build it in Xcode | [`iOS`](https://github.com/PejperO/PokerCalculator/tree/iOS) |
+
+The web version looks and works like the Android app, in the browser of any phone or computer. There is nothing to install, and once opened it also works offline.
 
 ## Features
 
-- Add new players with their names.
-- Automatically set initial balance and rebuys to 0.
-- Calculate final player balances considering rebuys.
-- Display player information in a RecyclerView.
-- A modern and responsive UI design.
+- Add players by name. Everyone starts with a result of 0 and no rebuys.
+- Enter each player's result and number of rebuys. The price of one buy-in can be changed.
+- Turn rebuys off to enter only wins and losses.
+- See who pays whom. The largest debt goes to the largest win, so there are always fewer transfers than players.
+- See how much is missing or left over if the amounts do not add up.
+- Hold the result to copy it.
 
 ## Screenshots
 
@@ -23,6 +34,7 @@ This Poker Calculator application is a Kotlin-based Android app designed to calc
 ### Current Features
 - Basic UI for adding players.
 - Calculation logic for player balances including rebuys.
+- Android, web and iOS versions.
 
 ### Future Improvements
 1. **Persist Player Data:**
@@ -37,22 +49,17 @@ This Poker Calculator application is a Kotlin-based Android app designed to calc
    - Include more advanced poker metrics and calculations.
    - Allow users to input and calculate more complex poker scenarios.
 
-4. **Cross-Platform Support:**
-   - Extend the application to iOS using Kotlin Multiplatform Mobile (KMM).
-   - Ensure seamless functionality and UI experience across both platforms.
-   >The IOS version in Swift is in the testing phase and will be available soon.
-
-5. **Enhanced User Interface:**
+4. **Enhanced User Interface:**
    - Improve the design and usability of the app.
    - Add animations and transitions for better user experience.
 
 ## Code Structure
 ### MainActivity.kt
-- Handles the main logic of the app including adding players and calculating balances.
+- Handles the main screen of the app: adding players and showing the result.
+### Calc.kt
+- Calculates balances and transfers in whole grosze. Tested in `CalcTest.kt`.
 ### activity_main.xml
 - Defines the main user interface layout.
-### Player.kt
-- Data class representing a poker player.
 ### PlayerAdapter.kt
 - Adapter for binding player data to the RecyclerView.
 
@@ -65,18 +72,18 @@ This Poker Calculator application is a Kotlin-based Android app designed to calc
 ### Installation
 1. Clone the repo:
    ```bash
-   git clone https://github.com/PejperO/pokerCalculator.git
+   git clone https://github.com/PejperO/PokerCalculator.git
    ```
 2. Open the project in Android Studio.
 3. Build and run the project on an Android device or emulator.
 
 ### Installing on a Mobile Device
-1. Go to the [Releases](https://github.com/PejperO/pokerCalculator/releases) section of this repository.
-2. Download the latest `app-release.apk` file directly to your mobile device.
+1. Go to the [Releases](https://github.com/PejperO/PokerCalculator/releases) section of this repository.
+2. Download the `.apk` file of the latest version directly to your mobile device.
 3. Once the download is complete, tap on the file to begin the installation process.
 >Note: Depending on your Android version, you may need to allow installations from unknown sources. This option is typically found in your device's security settings.
 
->The IOS version in Swift is in the testing phase and will be available soon.
+On an iPhone, or to avoid installing anything, use the [web version](https://pejpero.com/PokerCalculator/).
 
 ## License
 

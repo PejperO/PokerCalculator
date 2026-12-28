@@ -26,5 +26,5 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:textColor="@color/white"
-        android:inputType="numberSigned|numberDecimal"/>
+        android:inputType="numberSigned"/>
 </LinearLayout>
