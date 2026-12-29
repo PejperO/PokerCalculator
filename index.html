@@ -17,13 +17,8 @@
 <link rel="icon" href="img/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <script>
-  // Na Androidzie strona używa czcionki telefonu, tej samej co aplikacja. Gdzie indziej trzeba pobrać Roboto.
+  // Na Androidzie strona używa czcionki telefonu, tej samej co aplikacja. Gdzie indziej jest Roboto z fonts/.
   if (/Android/.test(navigator.userAgent)) document.documentElement.classList.add('android');
-  else document.head.append(Object.assign(document.createElement('link'), {
-    rel: 'stylesheet',
-    crossOrigin: 'anonymous', // bez tego sw.js nie wie, czy pobranie się udało
-    href: 'https://fonts.googleapis.com/css2?family=Roboto:wght@400..800&display=swap',
-  }));
 </script>
 <link rel="stylesheet" href="style.css">
 </head>

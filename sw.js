@@ -6,8 +6,8 @@
 
 // Pod tą samą domeną działają też inne aplikacje, więc nazwy muszą być własne.
 const CACHE = 'poker';
-const FONTS = 'poker-fonts';
 const FILES = ['./', 'style.css', 'calc.js', 'app.js', 'manifest.webmanifest',
+  'fonts/roboto-latin.woff2', 'fonts/roboto-latin-ext.woff2',
   'img/logo.png', 'img/icon-180.png', 'img/icon-192.png', 'img/icon-512.png', 'img/icon-maskable-512.png'];
 
 /** Pobiera wszystko naraz i dopiero cały komplet zapisuje: stary app.js nie trafi na nowy calc.js. */
@@ -21,17 +21,14 @@ async function fetchAll() {
   await Promise.all(files.map(([file, response]) => cache.put(file, response)));
 }
 
-async function fromCache(request, name, store) {
-  const cache = await caches.open(name);
-  const cached = await cache.match(request, { ignoreSearch: !store });
-  if (cached) return cached;
-  const response = await fetch(request);
-  if (store && response.ok) await cache.put(request, response.clone());
-  return response;
+async function fromCache(request) {
+  const cache = await caches.open(CACHE);
+  return (await cache.match(request, { ignoreSearch: true })) || fetch(request);
 }
 
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(fetchAll()); });
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+// 'poker-fonts' to czcionki z Google zapisane przez starszą wersję; teraz są w fonts/.
+self.addEventListener('activate', (e) => e.waitUntil(Promise.all([self.clients.claim(), caches.delete('poker-fonts')])));
 
 // Strona daje znać, gdy cała się wczytała; wcześniej podmiana plików mogłaby je pomieszać.
 self.addEventListener('message', (e) => { if (e.data === 'check-for-update') e.waitUntil(fetchAll().catch(() => {})); });
@@ -39,11 +36,8 @@ self.addEventListener('message', (e) => { if (e.data === 'check-for-update') e.w
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    e.respondWith(fromCache(e.request, FONTS, true));
-  } else if (url.origin === self.location.origin) {
-    const root = new URL('./', self.registration.scope).pathname;
-    const page = url.pathname === root || url.pathname === root + 'index.html';
-    e.respondWith(fromCache(page ? new Request(root) : e.request, CACHE, false));
-  }
+  if (url.origin !== self.location.origin) return;
+  const root = new URL('./', self.registration.scope).pathname;
+  const page = url.pathname === root || url.pathname === root + 'index.html';
+  e.respondWith(fromCache(page ? new Request(root) : e.request));
 });
